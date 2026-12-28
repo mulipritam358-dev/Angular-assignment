@@ -22,3 +22,15 @@ export interface Organisation {
   ownerEmail: string | null
   createdAt: Date | null;
 }
+
+export interface OrganisationListResponse {
+
+  data: Organisation[];
+
+  total: number;
+
+  offset: number;
+
+  limit: number;
+
+}
