@@ -1,47 +1,32 @@
-
 import { Injectable, inject } from '@angular/core';
 
 import { HttpClient } from '@angular/common/http';
 
-import {
-  Observable,
-  map,
-  switchMap,
-  timer,
-  throwError
-} from 'rxjs';
+import { Observable, defer, of, map, switchMap, timer, throwError, tap } from 'rxjs';
 
-import {
-  RawOrganisation,
-  OrganisationListResponse
-} from '../models/organisation.model';
+import { RawOrganisation, OrganisationListResponse } from '../models/organisation.model';
 
-import {
-  normalizeOrganisations
-} from '../utils/organisation.mapper';
+import { normalizeOrganisations } from '../utils/organisation.mapper';
 
+import { RateLimiterService } from './rate-limiter';
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class OrganisationService {
-
   private readonly http = inject(HttpClient);
 
-  private readonly apiUrl =
-    'data/organisations.json';
+  private readonly rateLimiter = inject(RateLimiterService);
+
+  private readonly apiUrl = 'data/organisations.json';
 
   private readonly maxLimit = 25;
 
   private readonly failureRate = 0.15;
 
+  private readonly cache = new Map<string, OrganisationListResponse>();
 
-  getOrganisations(
-    offset: number = 0,
-    limit: number = 25
-  ): Observable<OrganisationListResponse> {
-
-    // 1. Validate request parameters
+  getOrganisations(offset: number = 0, limit: number = 25): Observable<OrganisationListResponse> {
     if (
       !Number.isSafeInteger(offset) ||
       offset < 0 ||
@@ -49,66 +34,61 @@ export class OrganisationService {
       limit < 1 ||
       limit > this.maxLimit
     ) {
-      return throwError(() =>
-        new Error('Invalid request parameters')
-      );
+      return throwError(() => new Error('Invalid request parameters'));
     }
 
+    return defer(() => {
+      const cacheKey = `${offset}:${limit}`;
 
-    // 2. Simulate API response time
-    const latency =
-      Math.floor(Math.random() * 501) + 400;
+      const cachedResponse = this.cache.get(cacheKey);
 
+      // Cache hit
+
+      if (cachedResponse) {
+        return of(cachedResponse);
+      }
+
+      // Cache miss
+
+      return this.rateLimiter.acquire().pipe(
+        switchMap(() => this.fetchBatch(offset, limit)),
+
+        tap((response) => {
+          this.cache.set(cacheKey, response);
+        }),
+      );
+    });
+  }
+
+  private fetchBatch(offset: number, limit: number): Observable<OrganisationListResponse> {
+    const latency = Math.floor(Math.random() * 501) + 400;
 
     return timer(latency).pipe(
-
-      // 3. Simulate API failure
       switchMap(() => {
-
         if (Math.random() < this.failureRate) {
-
-          return throwError(() =>
-            new Error('Unable to load organisations')
-          );
-
+          return throwError(() => new Error('Unable to load organisations'));
         }
 
-
-        // 4. Fetch raw JSON data
-        return this.http.get<RawOrganisation[]>(
-          this.apiUrl
-        );
-
+        return this.http.get<RawOrganisation[]>(this.apiUrl);
       }),
 
-
-      // 5. Prepare and normalize the response
       map((records) => {
-
-        const batch = records.slice(
-          offset,
-          offset + limit
-        );
+        const batch = records.slice(offset, offset + limit);
 
         return {
-
-          data: normalizeOrganisations(
-            batch,
-            offset
-          ),
+          data: normalizeOrganisations(batch, offset),
 
           total: records.length,
 
           offset,
 
-          limit
-
+          limit,
         };
-
-      })
-
+      }),
     );
-
   }
 
+  clearCache(): void {
+    this.cache.clear();
+  }
 }

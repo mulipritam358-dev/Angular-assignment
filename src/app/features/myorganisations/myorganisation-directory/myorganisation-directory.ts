@@ -2,13 +2,13 @@ import { Component, OnInit, DestroyRef, inject, signal, computed } from '@angula
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
-import { finalize } from 'rxjs';
+import { finalize, EMPTY, expand, skip } from 'rxjs';
 
 import { OrganisationService } from '../../../core/services/organisation';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
-
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   OrganisationStatusFilter,
   OrganisationSort,
@@ -39,49 +39,48 @@ export class OrganisationDirectoryComponent implements OnInit {
 
   private readonly destroyRef = inject(DestroyRef);
 
+  private readonly route = inject(ActivatedRoute);
+
+  private readonly router = inject(Router);
+
   readonly organisations = signal<Organisation[]>([]);
 
   readonly loading = signal(false);
 
-  readonly error = signal<string | null>(null);
+  readonly error = signal(false);
 
   readonly total = signal(0);
+
+  private readonly batchSize = 25;
+
+  readonly nextOffset = signal(0);
+
+  readonly loadingMore = signal(false);
+
+  readonly allLoaded = computed(
+    () => this.total() > 0 && this.organisations().length >= this.total(),
+  );
+
+  readonly loadProgress = computed(() => {
+    if (this.total() === 0) {
+      return 0;
+    }
+
+    return Math.min(
+      100,
+
+      Math.round((this.organisations().length / this.total()) * 100),
+    );
+  });
 
   readonly loadedCount = computed(() => this.organisations().length);
 
   ngOnInit(): void {
+    this.initializeQueryParams();
+
+    this.synchronizeSearchWithUrl();
+
     this.loadOrganisations();
-  }
-
-  loadOrganisations(): void {
-    if (this.loading()) {
-      return;
-    }
-
-    this.loading.set(true);
-
-    this.error.set(null);
-
-    this.organisationService
-      .getOrganisations(0, 25)
-      .pipe(
-        takeUntilDestroyed(this.destroyRef),
-
-        finalize(() => {
-          this.loading.set(false);
-        }),
-      )
-      .subscribe({
-        next: (response) => {
-          this.organisations.set(response.data);
-
-          this.total.set(response.total);
-        },
-
-        error: () => {
-          this.error.set('LOAD_FAILED');
-        },
-      });
   }
 
   readonly search = signal('');
@@ -118,12 +117,16 @@ export class OrganisationDirectoryComponent implements OnInit {
 
   handleStatusChange(value: OrganisationStatusFilter): void {
     this.statusFilter.set(value);
+
+    this.updateQueryParams(this.search(), value);
   }
 
   handleClearFilters(): void {
     this.search.set('');
 
     this.statusFilter.set('all');
+
+    this.updateQueryParams('', 'all');
   }
 
   handleSortChange(field: OrganisationSortField): void {
@@ -139,6 +142,157 @@ export class OrganisationDirectoryComponent implements OnInit {
         field,
         direction: 'asc',
       };
+    });
+  }
+
+  loadOrganisations(): void {
+    // Prevent duplicate loading operations
+
+    if (this.loading() || this.loadingMore()) {
+      return;
+    }
+
+    if (this.allLoaded()) {
+      return;
+    }
+
+    this.error.set(false);
+
+    if (this.organisations().length === 0) {
+      this.loading.set(true);
+    } else {
+      this.loadingMore.set(true);
+    }
+
+    this.organisationService
+      .getOrganisations(this.nextOffset(), this.batchSize)
+      .pipe(
+        expand((response) => {
+          const nextOffset = response.offset + response.data.length;
+
+          // Stop when all records are retrieved
+
+          if (response.data.length === 0 || nextOffset >= response.total) {
+            return EMPTY;
+          }
+
+          // Fetch the next batch
+
+          return this.organisationService.getOrganisations(nextOffset, this.batchSize);
+        }, 1),
+
+        takeUntilDestroyed(this.destroyRef),
+
+        finalize(() => {
+          this.loading.set(false);
+
+          this.loadingMore.set(false);
+        }),
+      )
+      .subscribe({
+        next: (response) => {
+          // Append newly loaded records
+
+          this.organisations.update((previous) => [...previous, ...response.data]);
+
+          this.total.set(response.total);
+
+          this.nextOffset.set(response.offset + response.data.length);
+
+          this.loading.set(false);
+
+          this.loadingMore.set(this.nextOffset() < response.total);
+        },
+
+        error: () => {
+          this.error.set(true);
+        },
+      });
+  }
+
+  retryLoading(): void {
+    this.loadOrganisations();
+  }
+
+  reloadOrganisations(): void {
+    if (this.loading() || this.loadingMore()) {
+      return;
+    }
+
+    this.organisations.set([]);
+
+    this.total.set(0);
+
+    this.nextOffset.set(0);
+
+    this.error.set(false);
+
+    this.loadOrganisations();
+  }
+
+  refreshOrganisations(): void {
+    if (this.loading() || this.loadingMore()) {
+      return;
+    }
+
+    this.organisationService.clearCache();
+
+    this.reloadOrganisations();
+  }
+
+  private initializeQueryParams(): void {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const search = params.get('search') ?? '';
+
+      const status = params.get('status');
+
+      this.search.set(search);
+
+      if (
+        status === 'active' ||
+        status === 'inactive' ||
+        status === 'suspended' ||
+        status === 'unknown'
+      ) {
+        this.statusFilter.set(status);
+      } else {
+        this.statusFilter.set('all');
+      }
+    });
+  }
+
+  private updateQueryParams(
+    search: string,
+    status: OrganisationStatusFilter,
+    replaceUrl: boolean = false,
+  ): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+
+      queryParams: {
+        search: search.trim() || null,
+
+        status: status === 'all' ? null : status,
+      },
+
+      queryParamsHandling: 'merge',
+
+      replaceUrl,
+    });
+  }
+
+  private readonly debouncedSearch$ = toObservable(this.debouncedSearch);
+
+  private synchronizeSearchWithUrl(): void {
+    this.debouncedSearch$.pipe(skip(1), takeUntilDestroyed(this.destroyRef)).subscribe((search) => {
+      const currentSearch = this.route.snapshot.queryParamMap.get('search') ?? '';
+
+      if (
+        search === this.search().trim().toLowerCase() &&
+        search !== currentSearch.trim().toLowerCase()
+      ) {
+        this.updateQueryParams(search, this.statusFilter(), true);
+      }
     });
   }
 }
