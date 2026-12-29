@@ -41,3 +41,10 @@ export interface OrganisationSort {
   field: OrganisationSortField;
   direction: SortDirection;
 }
+
+export interface CreateOrganisationInput {
+  name: string;
+  status: 'active' | 'inactive' | 'suspended'; 
+  ownerEmail: string;
+  memberCount: number | null
+}

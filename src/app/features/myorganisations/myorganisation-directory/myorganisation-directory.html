@@ -1,6 +1,15 @@
 <main class="organisation-directory">
   <h1>Organisation Directory</h1>
 
+  <button type="button" (click)="openForm()" [disabled]="showForm()">Add organisation</button>
+
+  @if (showForm()) {
+    <app-organisation-form
+      (createOrganisation)="handleCreateOrganisation($event)"
+      (cancel)="closeForm()"
+    />
+  }
+
   <app-organisation-filters
     [search]="search()"
     [status]="statusFilter()"

@@ -20,13 +20,14 @@ import { filterOrganisations, sortOrganisations } from '../../../core/utils/orga
 import { OrganisationFiltersComponent } from '../../../features/organisations/organisation-filters/organisation-filters';
 import { Organisation } from '../../../core/models/organisation.model';
 import { OrganisationTableComponent } from '../../organisations/organisation-table/organisation-table';
-
+import { OrganisationForm } from '../../organisations/organisation-form/organisation-form';
+import { CreateOrganisationInput } from '../../../core/models/organisation.model';
 @Component({
   selector: 'app-organisation-directory',
 
   standalone: true,
 
-  imports: [OrganisationTableComponent, OrganisationFiltersComponent],
+  imports: [OrganisationTableComponent, OrganisationFiltersComponent, OrganisationForm],
 
   templateUrl: './myorganisation-directory.html',
 
@@ -46,6 +47,8 @@ export class OrganisationDirectoryComponent implements OnInit {
   readonly organisations = signal<Organisation[]>([]);
 
   readonly loading = signal(false);
+
+  readonly showForm = signal(false);
 
   readonly error = signal(false);
 
@@ -294,5 +297,17 @@ export class OrganisationDirectoryComponent implements OnInit {
         this.updateQueryParams(search, this.statusFilter(), true);
       }
     });
+  }
+
+  openForm(): void {
+    this.showForm.set(true);
+  }
+
+  closeForm(): void {
+    this.showForm.set(false);
+  }
+
+  handleCreateOrganisation(organisation: CreateOrganisationInput): void {
+    console.log('New organisation:', organisation);
   }
 }

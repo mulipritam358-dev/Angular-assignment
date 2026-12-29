@@ -1,0 +1,57 @@
+<section class="organisation-form-container">
+  <h2>Create organisation</h2>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" novalidate>
+    <div class="form-field">
+      <label for="org-name"> Organisation name * </label>
+
+      <input
+        id="org-name"
+        type="text"
+        formControlName="name"
+        placeholder="Enter organisation name"
+        required
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="org-status"> Status * </label>
+
+      <select id="org-status" formControlName="status" required>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+        <option value="suspended">Suspended</option>
+      </select>
+    </div>
+
+    <div class="form-field">
+      <label for="org-email"> Owner email * </label>
+
+      <input
+        id="org-email"
+        type="email"
+        formControlName="ownerEmail"
+        placeholder="owner@example.com"
+        required
+      />
+    </div>
+
+    <div class="form-field">
+      <label for="org-members"> Member count (optional) </label>
+
+      <input
+        id="org-members"
+        type="text"
+        inputmode="numeric"
+        formControlName="memberCount"
+        placeholder="Enter member count"
+      />
+    </div>
+
+    <div class="form-actions">
+      <button type="button" (click)="handleCancel()">Cancel</button>
+
+      <button type="submit">Create organisation</button>
+    </div>
+  </form>
+</section>
