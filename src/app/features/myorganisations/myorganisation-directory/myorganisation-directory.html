@@ -1,32 +1,36 @@
 <main class="organisation-directory">
   <h1>Organisation Directory</h1>
 
-  <p>Total Organisation: {{ total() }}</p>
+  <app-organisation-filters
+    [search]="search()"
+    [status]="statusFilter()"
+    (searchChange)="handleSearchChange($event)"
+    (statusChange)="handleStatusChange($event)"
+    (clearFilters)="handleClearFilters()"
+  />
 
-  <p>Loaded Organisation: {{ loadedCount() }}</p>
+  <p role="status">
+    Showing {{ visibleCount() }} of {{ loadedCount() }} loaded organisations. Total available:
+    {{ total() }}.
+  </p>
 
   <button type="button" (click)="loadOrganisations()" [disabled]="loading()">
-    Reload organisation
+    Reload organisations
   </button>
 
   @if (loading()) {
-    <p role="status">Loading....</p>
-
+    <p role="status">Loading organisations...</p>
   } @else if (error()) {
-    <p role="alert">Unable to load organisation. Please Try again</p>
+    <p role="alert">Unable to load organisations. Please try again.</p>
   } @else {
-    <ul>
-      @for (org of organisations(); track org.rowKey) {
-        <li>
-          <strong>
-            {{ org.name ?? 'Unnamed Organisation' }}
-          </strong>
+    @if (loadedCount() < total()) {
+      <p>Search, filtering and sorting apply to currently loaded organisations.</p>
+    }
 
-          - {{ org.status }}
-        </li>
-      } @empty {
-        <li>Organisations not found</li>
-      }
-    </ul>
+    <app-organisation-table
+      [organisations]="visibleOrganisations()"
+      [sort]="sort()"
+      (sortChange)="handleSortChange($event)"
+    />
   }
 </main>

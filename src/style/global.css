@@ -1,0 +1,46 @@
+
+:root {
+
+  /* Colours */
+
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+
+  --color-text: #1e293b;
+  --color-text-muted: #64748b;
+
+  --color-border: #e2e8f0;
+
+  --color-active: #15803d;
+  --color-inactive: #b91c1c;
+  --color-suspended: #a16207;
+  --color-unknown: #64748b;
+
+  --color-focus: #2563eb;
+
+
+  /* Spacing */
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+
+  /* Typography */
+
+  --font-size-sm: 14px;
+  --font-size-md: 16px;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+
+  /* Dimensions */
+  --radius-md: 8px;
+  --border-width: 1px;
+  --status-dot-size: 8px;
+  --focus-width: 2px;
+
+}

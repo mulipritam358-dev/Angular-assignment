@@ -1,0 +1,94 @@
+<div class="table-container">
+  <table class="organisation-table">
+    <caption class="table-caption">
+      Organisations
+    </caption>
+    <thead>
+      <tr>
+        <th
+  scope="col"
+  [attr.aria-sort]="getAriaSort('name')"
+>
+
+  <button
+    type="button"
+    class="sort-button"
+    (click)="requestSort('name')"
+  >
+
+    Organisation name
+
+    <span aria-hidden="true">
+      @if (sort()?.field === 'name') {
+        {{ sort()?.direction === 'asc' ? '↑' : '↓' }}
+      } @else {
+        ↕
+      }
+    </span>
+
+  </button>
+
+</th>
+        <!-- <th scope="col">
+          <button type="button" class="sort-button" (click)="requestSort('name')">
+            Organisation name
+          </button>
+        </th>
+
+        <th scope="col">Status</th>
+
+        <th scope="col" class="member-count">Members</th>
+
+        <th scope="col">Owner email</th>
+
+        <th scope="col">
+          <button type="button" class="sort-button" (click)="requestSort('createdAt')">
+            Created date
+          </button>
+        </th> -->
+      </tr>
+    </thead>
+
+    <tbody>
+      @for (org of organisations(); track org.rowKey) {
+        <tr>
+          <td class="organisation-name">
+            <span dir="auto">
+              {{ org.name ?? 'Unnamed organisation' }}
+            </span>
+          </td>
+
+          <td>
+            <span
+              class="status"
+              [class.status-active]="org.status === 'active'"
+              [class.status-inactive]="org.status === 'inactive'"
+              [class.status-suspended]="org.status === 'suspended'"
+              [class.status-unknown]="org.status === 'unknown'"
+            >
+              <span class="status-dot" aria-hidden="true"></span>
+
+              {{ org.status | titlecase }}
+            </span>
+          </td>
+
+          <td class="member-count">
+            {{ org.memberCount === null ? '—' : (org.memberCount | number: '1.0-0') }}
+          </td>
+
+          <td class="owner-email">
+            {{ org.ownerEmail ?? '—' }}
+          </td>
+
+          <td class="created-date">
+            {{ org.createdAt === null ? '—' : (org.createdAt | date: 'dd MMM yyyy' : 'UTC') }}
+          </td>
+        </tr>
+      } @empty {
+        <tr>
+          <td colspan="5" class="empty-state">No organisations found.</td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

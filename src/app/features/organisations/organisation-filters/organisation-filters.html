@@ -1,0 +1,27 @@
+<section class="filters-container" aria-label="Organisation filters">
+  <div class="filter-field">
+    <label for="organisation-search"> Search organisations </label>
+
+    <input
+      id="organisation-search"
+      type="search"
+      placeholder="Search by name..."
+      [value]="search()"
+      (input)="handleSearch($event)"
+    />
+  </div>
+
+  <div class="filter-field">
+    <label for="organisation-status"> Status </label>
+
+    <select id="organisation-status" [value]="status()" (change)="handleStatus($event)">
+      <option value="all">All statuses</option>
+      <option value="active">Active</option>
+      <option value="inactive">Inactive</option>
+      <option value="suspended">Suspended</option>
+      <option value="unknown">Unknown</option>
+    </select>
+  </div>
+
+  <button type="button" class="clear-button" (click)="clearFilters.emit()">Clear filters</button>
+</section>
