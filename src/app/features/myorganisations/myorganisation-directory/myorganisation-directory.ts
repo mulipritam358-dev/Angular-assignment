@@ -15,6 +15,7 @@ import {
   OrganisationSortField,
 } from '../../../core/models/organisation.model';
 
+import text from "../../../core/i18n/en.json"
 import { filterOrganisations, sortOrganisations } from '../../../core/utils/organisation-query';
 
 import { OrganisationFiltersComponent } from '../../../features/organisations/organisation-filters/organisation-filters';
@@ -39,6 +40,7 @@ export class OrganisationDirectoryComponent implements OnInit {
 
   private readonly organisationService = inject(OrganisationService);
 
+  readonly text = text
   private readonly destroyRef = inject(DestroyRef);
 
   private readonly route = inject(ActivatedRoute);
@@ -51,7 +53,7 @@ export class OrganisationDirectoryComponent implements OnInit {
 
   readonly showForm = signal(false);
 
-  readonly error = signal(false);
+  readonly error = signal<string | null>(null);
 
   readonly total = signal(0);
 
@@ -63,10 +65,32 @@ export class OrganisationDirectoryComponent implements OnInit {
 
   readonly createSuccess = signal(false);
 
-readonly createError = signal(false);
+  readonly createError = signal(false);
 
+  readonly hasLoaded = signal(false);
+
+  readonly isEmpty = computed(() =>
+
+  this.allLoaded() &&
+  this.loadedCount() === 0
+
+);
+
+
+readonly noSearchResults = computed(() =>
+
+  this.allLoaded() &&
+  this.loadedCount() > 0 &&
+  this.visibleCount() === 0
+
+);
   readonly allLoaded = computed(
-    () => this.total() > 0 && this.organisations().length >= this.total(),
+    () =>
+      !this.loading() &&
+      !this.loadingMore() &&
+      !this.error() &&
+      this.loadedCount() >= this.total() &&
+      this.hasLoaded(),
   );
 
   readonly loadProgress = computed(() => {
@@ -164,7 +188,7 @@ readonly createError = signal(false);
       return;
     }
 
-    this.error.set(false);
+    this.error.set(null);
 
     if (this.organisations().length === 0) {
       this.loading.set(true);
@@ -199,7 +223,7 @@ readonly createError = signal(false);
       )
       .subscribe({
         next: (response) => {
-          // Append newly loaded records
+          this.hasLoaded.set(true);
 
           this.organisations.update((previous) => [...previous, ...response.data]);
 
@@ -213,7 +237,7 @@ readonly createError = signal(false);
         },
 
         error: () => {
-          this.error.set(true);
+          this.error.set('LOAD_FAILED');
         },
       });
   }
@@ -221,11 +245,12 @@ readonly createError = signal(false);
   retryLoading(): void {
     this.loadOrganisations();
   }
-
   reloadOrganisations(): void {
-    if (this.loading() || this.loadingMore()) {
+    if (this.loading() || this.loadingMore() || this.showForm()) {
       return;
     }
+
+    this.hasLoaded.set(false);
 
     this.organisations.set([]);
 
@@ -233,7 +258,7 @@ readonly createError = signal(false);
 
     this.nextOffset.set(0);
 
-    this.error.set(false);
+    this.error.set(null);
 
     this.loadOrganisations();
   }
@@ -304,72 +329,43 @@ readonly createError = signal(false);
     });
   }
 
-openForm(): void {
+  openForm(): void {
+    if (!this.allLoaded() || this.loading() || this.loadingMore()) {
+      return;
+    }
 
-  if (
-    !this.allLoaded() ||
-    this.loading() ||
-    this.loadingMore()
-  ) {
-    return;
+    this.createSuccess.set(false);
+
+    this.createError.set(false);
+
+    this.showForm.set(true);
   }
-
-  this.createSuccess.set(false);
-
-  this.createError.set(false);
-
-  this.showForm.set(true);
-
-}
 
   closeForm(): void {
     this.showForm.set(false);
   }
 
+  handleCreateOrganisation(input: CreateOrganisationInput): void {
+    if (!this.allLoaded() || this.loading() || this.loadingMore()) {
+      return;
+    }
 
-handleCreateOrganisation(
-  input: CreateOrganisationInput
-): void {
+    this.createError.set(false);
 
-  if (
-    !this.allLoaded() ||
-    this.loading() ||
-    this.loadingMore()
-  ) {
-    return;
+    try {
+      const organisation = this.organisationService.createOrganisation(input, this.organisations());
+
+      this.organisations.update((previous) => [...previous, organisation]);
+
+      this.total.update((total) => total + 1);
+
+      this.nextOffset.update((offset) => offset + 1);
+
+      this.createSuccess.set(true);
+
+      this.closeForm();
+    } catch {
+      this.createError.set(true);
+    }
   }
-
-  this.createError.set(false);
-
-  try {
-
-    const organisation =
-      this.organisationService.createOrganisation(
-        input,
-        this.organisations()
-      );
-
-
-    this.organisations.update(previous => [
-      ...previous,
-      organisation
-    ]);
-
-
-    this.total.update(total => total + 1);
-
-    this.nextOffset.update(offset => offset + 1);
-
-    this.createSuccess.set(true);
-
-    this.closeForm();
-
-  } catch {
-
-    this.createError.set(true);
-
-  }
-
-}
-
 }

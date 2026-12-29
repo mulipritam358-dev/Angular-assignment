@@ -1,0 +1,85 @@
+
+{
+  "directory": {
+    "title": "Organisation Directory",
+    "addOrganisation": "Add organisation",
+    "creationUnavailable": "All organisations must be loaded before creating a new organisation.",
+    "createSuccess": "Organisation created successfully.",
+    "createError": "Unable to create organisation. Please check the organisation details.",
+    "showing": "Showing",
+    "of": "of", 
+    "loadedOrganisations": "loaded organisations.",
+    "totalAvailable": "Total available:",
+    "reload": "Reload organisations",
+    "refresh": "Refresh from API",
+    "loading": "Loading organisations...",
+    "loadingDescription": "Please wait while we retrieve the records.",
+    "loadingProgress": "Loading organisations:",
+    "loadingProgressLabel": "Organisation loading progress",
+    "organisationsLoaded": "Organisations loaded",
+    "batchLoadingDescription": "Additional records are loaded automatically within API limits.",
+    "loadError": "Unable to load organisations",
+    "loadErrorDescription": "Something went wrong. Please try again.",
+    "retainedRecords": "Previously loaded organisations are still available.",
+    "retry": "Retry loading",
+    "emptyTitle": "No organisations available",
+    "emptyDescription": "Create an organisation to get started.",
+    "noResultsTitle": "No matching organisations",
+    "noResultsDescription": "Try changing your search or status filter.",
+    "partialResults": "Search, filtering and sorting currently apply only to loaded organisations.",
+    "partialNoResults": "No matches among the currently loaded organisations.",
+    "loadSuccess": "All organisations loaded successfully."
+  },
+
+  "filters": {
+    "label": "Organisation filters",
+    "search": "Search organisations",
+    "searchPlaceholder": "Search by name...",
+    "status": "Status",
+    "allStatuses": "All statuses",
+    "clear": "Clear filters"
+  },
+
+  "table": {
+    "caption": "Organisations",
+    "name": "Organisation name",
+    "status": "Status",
+    "members": "Members",
+    "ownerEmail": "Owner email",
+    "createdDate": "Created date",
+    "unnamed": "Unnamed organisation",
+    "unavailable": "—",
+    "empty": "No organisations found."
+  },
+
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "suspended": "Suspended",
+    "unknown": "Unknown"
+  },
+
+  "form": {
+    "title": "Create organisation",
+    "name": "Organisation name *",
+    "namePlaceholder": "Enter organisation name",
+    "status": "Status *",
+    "ownerEmail": "Owner email *",
+    "emailPlaceholder": "owner@example.com",
+    "memberCount": "Member count (optional)",
+    "memberPlaceholder": "Enter member count",
+    "cancel": "Cancel",
+    "submit": "Create organisation"
+  },
+
+  "validation": {
+    "nameRequired": "Organisation name is required.",
+    "nameMinLength": "Enter at least 3 characters.",
+    "nameMaxLength": "Enter no more than 80 characters.",
+    "duplicateName": "Organisation name already exists.",
+    "invalidStatus": "Select a valid status.",
+    "emailRequired": "Owner email is required.",
+    "invalidEmail": "Enter a valid email address.",
+    "invalidMemberCount": "Enter a non-negative whole number."
+  }
+}

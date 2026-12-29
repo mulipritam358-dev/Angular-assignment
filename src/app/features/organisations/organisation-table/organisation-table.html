@@ -1,62 +1,79 @@
 <div class="table-container">
   <table class="organisation-table">
     <caption class="table-caption">
-      Organisations
+      {{
+        text.table.caption
+      }}
     </caption>
+
     <thead>
       <tr>
-        <th
-  scope="col"
-  [attr.aria-sort]="getAriaSort('name')"
->
+        <!-- Organisation Name -->
 
-  <button
-    type="button"
-    class="sort-button"
-    (click)="requestSort('name')"
-  >
-
-    Organisation name
-
-    <span aria-hidden="true">
-      @if (sort()?.field === 'name') {
-        {{ sort()?.direction === 'asc' ? '↑' : '↓' }}
-      } @else {
-        ↕
-      }
-    </span>
-
-  </button>
-
-</th>
-        <!-- <th scope="col">
+        <th scope="col" [attr.aria-sort]="getAriaSort('name')">
           <button type="button" class="sort-button" (click)="requestSort('name')">
-            Organisation name
+            {{ text.table.name }}
+
+            <span aria-hidden="true">
+              @if (sort()?.field === 'name') {
+                {{ sort()?.direction === 'asc' ? '↑' : '↓' }}
+              } @else {
+                ↕
+              }
+            </span>
           </button>
         </th>
 
-        <th scope="col">Status</th>
-
-        <th scope="col" class="member-count">Members</th>
-
-        <th scope="col">Owner email</th>
+        <!-- Organisation Status -->
 
         <th scope="col">
+          {{ text.table.status }}
+        </th>
+
+        <!-- Member Count -->
+
+        <th scope="col" class="member-count">
+          {{ text.table.members }}
+        </th>
+
+        <!-- Owner Email -->
+
+        <th scope="col">
+          {{ text.table.ownerEmail }}
+        </th>
+
+        <!-- Created Date -->
+
+        <th scope="col" [attr.aria-sort]="getAriaSort('createdAt')">
           <button type="button" class="sort-button" (click)="requestSort('createdAt')">
-            Created date
+            {{ text.table.createdDate }}
+
+            <span aria-hidden="true">
+              @if (sort()?.field === 'createdAt') {
+                {{ sort()?.direction === 'asc' ? '↑' : '↓' }}
+              } @else {
+                ↕
+              }
+            </span>
           </button>
-        </th> -->
+        </th>
       </tr>
     </thead>
+
+    <!-- Organisation Records -->
 
     <tbody>
       @for (org of organisations(); track org.rowKey) {
         <tr>
+          <!-- Organisation Name -->
+
           <td class="organisation-name">
             <span dir="auto">
-              {{ org.name ?? 'Unnamed organisation' }}
+              {{ org.name ?? text.table.unnamed }}
             </span>
           </td>
+
+          <!-- Organisation Status -->
 
           <td>
             <span
@@ -68,25 +85,43 @@
             >
               <span class="status-dot" aria-hidden="true"></span>
 
-              {{ org.status | titlecase }}
+              {{ text.status[org.status] }}
             </span>
           </td>
 
+          <!-- Member Count -->
+
           <td class="member-count">
-            {{ org.memberCount === null ? '—' : (org.memberCount | number: '1.0-0') }}
+            {{
+              org.memberCount === null
+                ? text.table.unavailable
+                : (org.memberCount | number: '1.0-0')
+            }}
           </td>
+
+          <!-- Owner Email -->
 
           <td class="owner-email">
-            {{ org.ownerEmail ?? '—' }}
+            {{ org.ownerEmail ?? text.table.unavailable }}
           </td>
 
+          <!-- Created Date -->
+
           <td class="created-date">
-            {{ org.createdAt === null ? '—' : (org.createdAt | date: 'dd MMM yyyy' : 'UTC') }}
+            {{
+              org.createdAt === null
+                ? text.table.unavailable
+                : (org.createdAt | date: 'dd MMM yyyy' : 'UTC')
+            }}
           </td>
         </tr>
       } @empty {
+        <!-- Empty Table State -->
+
         <tr>
-          <td colspan="5" class="empty-state">No organisations found.</td>
+          <td colspan="5" class="empty-state">
+            {{ text.table.empty }}
+          </td>
         </tr>
       }
     </tbody>

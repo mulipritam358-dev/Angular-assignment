@@ -1,7 +1,7 @@
 import { Component, ChangeDetectionStrategy, input, output } from '@angular/core';
 
 import { OrganisationStatusFilter } from '../../../core/models/organisation.model';
-
+import text from '../../../core/i18n/en.json';
 @Component({
   selector: 'app-organisation-filters',
   standalone: true,
@@ -12,6 +12,8 @@ import { OrganisationStatusFilter } from '../../../core/models/organisation.mode
 })
 export class OrganisationFiltersComponent {
   readonly search = input.required<string>();
+
+  readonly text = text;
 
   readonly status = input.required<OrganisationStatusFilter>();
 

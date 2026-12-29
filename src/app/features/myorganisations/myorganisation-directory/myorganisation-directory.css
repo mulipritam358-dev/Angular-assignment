@@ -45,3 +45,53 @@
   color: var(--color-error);
   padding: var(--space-3);
 }
+
+.state-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+  margin-bottom: var(--space-4);
+  background: var(--color-surface-muted);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.state-container h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--font-size-md);
+}
+
+.state-container p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.state-container progress {
+  width: 100%;
+  accent-color: var(--color-focus);
+}
+
+.error-state {
+  border-color: var(--color-error);
+}
+
+.error-state h2 {
+  color: var(--color-error);
+}
+
+.state-container button {
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-focus);
+  color: var(--color-surface);
+  border: var(--border-width) solid var(--color-focus);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.state-container button:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+}

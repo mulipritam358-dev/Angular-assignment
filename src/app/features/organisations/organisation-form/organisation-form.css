@@ -33,6 +33,17 @@
   outline: var(--focus-width) solid var(--color-focus);
 }
 
+.form-field input[aria-invalid='true'],
+.form-field select[aria-invalid='true'] {
+  border-color: var(--color-error);
+}
+
+.field-error {
+  margin: var(--space-1) 0 0;
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;

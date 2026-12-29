@@ -1,11 +1,9 @@
 <section class="organisation-form-container">
-  <h2>Create organisation</h2>
+  <h2>{{text.form.name}}</h2>
 
   <form [formGroup]="form" (ngSubmit)="handleSubmit()" novalidate>
-    <!-- Organisation Name -->
-
     <div class="form-field">
-      <label for="org-name"> Organisation name * </label>
+      <label for="org-name"> {{text.form.name}} </label>
 
       <input
         id="org-name"
@@ -17,19 +15,50 @@
         aria-describedby="name-error"
       />
 
-      <div id="name-error">
-        @if (form.controls.name.touched && form.controls.name.invalid) {
-          @if (form.controls.name.hasError('required')) {
-            <p class="field-error">Organisation name is required.</p>
-          } @else if (form.controls.name.hasError('minlength')) {
-            <p class="field-error">Enter at least 3 characters.</p>
-          } @else if (form.controls.name.hasError('maxlength')) {
-            <p class="field-error">Enter no more than 80 characters.</p>
-          } @else if (form.controls.name.hasError('duplicateName')) {
-            <p class="field-error">Organisation name already exists.</p>
-          }
-        }
-      </div>
+  
+<div id="name-error">
+
+  @if (
+    form.controls.name.touched &&
+    form.controls.name.invalid
+  ) {
+
+    @if (form.controls.name.hasError('required')) {
+
+      <p class="field-error">
+        {{ text.validation.nameRequired }}
+      </p>
+
+    } @else if (
+      form.controls.name.hasError('minlength')
+    ) {
+
+      <p class="field-error">
+        {{ text.validation.nameMinLength }}
+      </p>
+
+    } @else if (
+      form.controls.name.hasError('maxlength')
+    ) {
+
+      <p class="field-error">
+        {{ text.validation.nameMaxLength }}
+      </p>
+
+    } @else if (
+      form.controls.name.hasError('duplicateName')
+    ) {
+
+      <p class="field-error">
+        {{ text.validation.duplicateName }}
+      </p>
+
+    }
+
+  }
+
+</div>
+
     </div>
 
     <!-- Status -->

@@ -1,27 +1,35 @@
 <main class="organisation-directory">
-  <h1>Organisation Directory</h1>
+  <h1>{{ text.directory.title }}</h1>
+
+  <!-- Add Organisation Button -->
 
   <button
     type="button"
     (click)="openForm()"
     [disabled]="showForm() || !allLoaded() || loading() || loadingMore()"
   >
-    Add organisation
+    {{ text.directory.addOrganisation }}
   </button>
 
   @if (!allLoaded()) {
     <p>All organisations must be loaded before creating a new organisation.</p>
   }
 
+  <!-- Organisation Creation Success -->
+
   @if (createSuccess()) {
-    <p class="create-success" role="status">Organisation created successfully.</p>
+    <p class="create-success" role="status">{{ text.directory.createSuccess }}</p>
   }
+
+  <!-- Organisation Creation Error -->
 
   @if (createError()) {
     <p class="create-error" role="alert">
-      Unable to create organisation. Please check the organisation details.
+      {{ text.directory.createError }}
     </p>
   }
+
+  <!-- Organisation Creation Form -->
 
   @if (showForm()) {
     <app-organisation-form
@@ -31,6 +39,8 @@
     />
   }
 
+  <!-- Search and Status Filters -->
+
   <app-organisation-filters
     [search]="search()"
     [status]="statusFilter()"
@@ -39,28 +49,54 @@
     (clearFilters)="handleClearFilters()"
   />
 
-  <p role="status">
-    Showing {{ visibleCount() }} of {{ loadedCount() }} loaded organisations. Total available:
-    {{ total() }}.
-  </p>
+  <!-- Organisation Count -->
+
+  @if (hasLoaded()) {
+    <p role="status">
+      {{ text.directory.showing }}
+      {{ visibleCount() }}
+      {{ text.directory.of }}
+      {{ loadedCount() }}
+      {{ text.directory.loadedOrganisations }}
+      {{ text.directory.totalAvailable }}
+      {{ total() }}.
+    </p>
+  }
 
   <!-- Directory Actions -->
+
   <div class="directory-actions">
-    <button type="button" (click)="reloadOrganisations()" [disabled]="loading() || loadingMore()">
+    <button
+      type="button"
+      (click)="reloadOrganisations()"
+      [disabled]="loading() || loadingMore() || showForm()"
+    >
       Reload organisations
     </button>
 
-    <button type="button" (click)="refreshOrganisations()" [disabled]="loading() || loadingMore()">
+    <button
+      type="button"
+      (click)="refreshOrganisations()"
+      [disabled]="loading() || loadingMore() || showForm()"
+    >
       Refresh from API
     </button>
   </div>
 
-  <!-- Initial Loading -->
+  <!-- Initial Loading State -->
+
   @if (loading()) {
-    <p role="status">Loading organisations...</p>
+    <section class="state-container" role="status">
+      <h2>{{ text.directory.loading }}</h2>
+
+      <p>{{ text.directory.loadingDescription }}</p>
+
+      <progress [attr.aria-label]="text.directory.loading"></progress>
+    </section>
   }
 
-  <!-- Progressive Batch Loading -->
+  <!-- Progressive Batch Loading State -->
+
   @if (loadingMore()) {
     <section class="loading-progress" aria-label="Organisation loading progress">
       <p role="status">
@@ -78,35 +114,75 @@
     </section>
   }
 
-  <!-- Error and Retry -->
-  @if (error()) {
-    <div class="load-error" role="alert">
-      <p>Unable to load organisations. Please try again.</p>
+  <!-- API Error and Retry State -->
 
-      @if (loadedCount() > 0) {
-        <p>Previously loaded records are retained.</p>
-      }
+  @if (error()) {
+    <section class="state-container error-state">
+      <div role="alert">
+        <h2>Unable to load organisations</h2>
+
+        <p>Something went wrong. Please try again.</p>
+
+        @if (loadedCount() > 0) {
+          <p>Previously loaded organisations are still available.</p>
+        }
+      </div>
 
       <button type="button" (click)="retryLoading()" [disabled]="loading() || loadingMore()">
         Retry loading
       </button>
-    </div>
+    </section>
+  }
+
+  <!-- Empty Dataset State -->
+
+  @if (isEmpty()) {
+    <section class="state-container" role="status">
+      <h2>No organisations available</h2>
+
+      <p>Create an organisation to get started.</p>
+    </section>
+  }
+
+  <!-- Empty Search Result State -->
+
+  @if (noSearchResults()) {
+    <section class="state-container">
+      <div role="status">
+        <h2>{{ text.directory.noResultsTitle }}</h2>
+
+        <p>{{ text.directory.noResultsDescription }}</p>
+      </div>
+
+      <button type="button" (click)="handleClearFilters()">
+        {{ text.filters.clear }}
+      </button>
+    </section>
+  }
+
+  <!-- Partial Loading Information -->
+
+  @if (loadedCount() > 0 && !allLoaded()) {
+    <p>Search, filtering and sorting currently apply only to loaded organisations.</p>
+
+    @if (visibleCount() === 0) {
+      <p role="status">No matches among the currently loaded organisations.</p>
+    }
+  }
+
+  <!-- Successful Loading State -->
+
+  @if (allLoaded() && loadedCount() > 0) {
+    <p role="status">All organisations loaded successfully.</p>
   }
 
   <!-- Organisation Table -->
-  @if (loadedCount() > 0) {
-    @if (!allLoaded()) {
-      <p>Search, filtering and sorting currently apply only to loaded organisations.</p>
-    } @else {
-      <p role="status">All organisations loaded successfully.</p>
-    }
 
+  @if (visibleCount() > 0) {
     <app-organisation-table
       [organisations]="visibleOrganisations()"
       [sort]="sort()"
       (sortChange)="handleSortChange($event)"
     />
-  } @else if (!loading() && !loadingMore() && !error()) {
-    <p>No organisations found.</p>
   }
 </main>

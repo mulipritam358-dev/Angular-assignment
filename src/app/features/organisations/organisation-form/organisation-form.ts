@@ -9,7 +9,7 @@ import {
 } from '@angular/forms';
 
 import { CreateOrganisationInput, Organisation } from '../../../core/models/organisation.model';
-
+import text from "../../../core/i18n/en.json"
 @Component({
   selector: 'app-organisation-form',
   standalone: true,
@@ -24,6 +24,8 @@ export class OrganisationFormComponent {
 
   readonly createOrganisation = output<CreateOrganisationInput>();
 
+  readonly text = text;
+  
   readonly cancel = output<void>();
 
   readonly form = this.fb.group(

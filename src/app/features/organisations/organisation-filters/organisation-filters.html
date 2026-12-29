@@ -1,27 +1,47 @@
-<section class="filters-container" aria-label="Organisation filters">
+<section class="filters-container" [attr.aria-label]="text.filters.label">
   <div class="filter-field">
-    <label for="organisation-search"> Search organisations </label>
+    <label for="organisation-search">
+      {{ text.filters.search }}
+    </label>
 
     <input
       id="organisation-search"
       type="search"
-      placeholder="Search by name..."
+      [placeholder]="text.filters.searchPlaceholder"
       [value]="search()"
       (input)="handleSearch($event)"
     />
   </div>
 
   <div class="filter-field">
-    <label for="organisation-status"> Status </label>
+    <label for="organisation-status">
+      {{ text.filters.status }}
+    </label>
 
     <select id="organisation-status" [value]="status()" (change)="handleStatus($event)">
-      <option value="all">All statuses</option>
-      <option value="active">Active</option>
-      <option value="inactive">Inactive</option>
-      <option value="suspended">Suspended</option>
-      <option value="unknown">Unknown</option>
+      <option value="all">
+        {{ text.filters.allStatuses }}
+      </option>
+
+      <option value="active">
+        {{ text.status.active }}
+      </option>
+
+      <option value="inactive">
+        {{ text.status.inactive }}
+      </option>
+
+      <option value="suspended">
+        {{ text.status.suspended }}
+      </option>
+
+      <option value="unknown">
+        {{ text.status.unknown }}
+      </option>
     </select>
   </div>
 
-  <button type="button" class="clear-button" (click)="clearFilters.emit()">Clear filters</button>
+  <button type="button" (click)="clearFilters.emit()">
+    {{ text.filters.clear }}
+  </button>
 </section>
