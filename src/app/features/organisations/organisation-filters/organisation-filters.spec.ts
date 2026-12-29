@@ -1,16 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { OrganisationFilters } from './organisation-filters';
+import { OrganisationFiltersComponent } from './organisation-filters';
 
-describe('OrganisationFilters', () => {
-  let component: OrganisationFilters;
-  let fixture: ComponentFixture<OrganisationFilters>;
+describe('OrganisationFiltersComponent', () => {
+  let component: OrganisationFiltersComponent;
+  let fixture: ComponentFixture<OrganisationFiltersComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OrganisationFilters],
+      imports: [OrganisationFiltersComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(OrganisationFilters);
+    fixture = TestBed.createComponent(OrganisationFiltersComponent);
+    fixture.componentRef.setInput('search', '');
+    fixture.componentRef.setInput('status', 'all');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

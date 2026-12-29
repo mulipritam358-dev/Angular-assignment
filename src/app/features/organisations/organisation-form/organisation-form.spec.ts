@@ -1,16 +1,17 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { OrganisationForm } from './organisation-form';
+import { OrganisationFormComponent } from './organisation-form';
 
-describe('OrganisationForm', () => {
-  let component: OrganisationForm;
-  let fixture: ComponentFixture<OrganisationForm>;
+describe('OrganisationFormComponent', () => {
+  let component: OrganisationFormComponent;
+  let fixture: ComponentFixture<OrganisationFormComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OrganisationForm],
+      imports: [OrganisationFormComponent],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(OrganisationForm);
+    fixture = TestBed.createComponent(OrganisationFormComponent);
+    fixture.componentRef.setInput('organisations', []);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });

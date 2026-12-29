@@ -1,12 +1,12 @@
 import { TestBed } from '@angular/core/testing';
-import { RateLimiter } from './rate-limiter';
+import { RateLimiterService } from './rate-limiter';
 
-describe('RateLimiter', () => {
-  let service: RateLimiter;
+describe('RateLimiterService', () => {
+  let service: RateLimiterService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(RateLimiter);
+    service = TestBed.inject(RateLimiterService);
   });
 
   it('should be created', () => {

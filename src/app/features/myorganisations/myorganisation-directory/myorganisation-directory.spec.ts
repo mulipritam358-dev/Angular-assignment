@@ -1,16 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { MyorganisationDirectory } from './myorganisation-directory';
+import { provideRouter } from '@angular/router';
+import { OrganisationDirectoryComponent } from './myorganisation-directory';
 
-describe('MyorganisationDirectory', () => {
-  let component: MyorganisationDirectory;
-  let fixture: ComponentFixture<MyorganisationDirectory>;
+describe('OrganisationDirectoryComponent', () => {
+  let component: OrganisationDirectoryComponent;
+  let fixture: ComponentFixture<OrganisationDirectoryComponent>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [MyorganisationDirectory],
+      imports: [OrganisationDirectoryComponent],
+      providers: [provideRouter([])],
     }).compileComponents();
 
-    fixture = TestBed.createComponent(MyorganisationDirectory);
+    fixture = TestBed.createComponent(OrganisationDirectoryComponent);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
