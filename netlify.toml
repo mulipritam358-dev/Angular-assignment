@@ -1,7 +1,7 @@
 
 [build]
   command = "npm run build"
-  publish = "dist/organisation-directory/browser"
+  publish = "dist/my-angular/browser"
 
 [[redirects]]
   from = "/*"
