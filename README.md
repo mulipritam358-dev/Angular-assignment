@@ -46,7 +46,7 @@ git clone https://github.com/mulipritam358-dev/Angular-assignment
 Navigate to the project directory:
 
 ```bash
-cd organisation-directory
+cd my-angular
 ```
 
 Install dependencies:
@@ -113,7 +113,7 @@ src/
         organisation-filters/
         organisation-form/
   styles/
-    tokens.css
+    global.css
 
 public/
   data/
