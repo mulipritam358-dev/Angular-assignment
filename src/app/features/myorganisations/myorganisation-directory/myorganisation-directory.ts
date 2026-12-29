@@ -20,14 +20,15 @@ import { filterOrganisations, sortOrganisations } from '../../../core/utils/orga
 import { OrganisationFiltersComponent } from '../../../features/organisations/organisation-filters/organisation-filters';
 import { Organisation } from '../../../core/models/organisation.model';
 import { OrganisationTableComponent } from '../../organisations/organisation-table/organisation-table';
-import { OrganisationForm } from '../../organisations/organisation-form/organisation-form';
+// import { OrganisationForm } from '../../organisations/organisation-form/organisation-form';
+import { OrganisationFormComponent } from '../../organisations/organisation-form/organisation-form';
 import { CreateOrganisationInput } from '../../../core/models/organisation.model';
 @Component({
   selector: 'app-organisation-directory',
 
   standalone: true,
 
-  imports: [OrganisationTableComponent, OrganisationFiltersComponent, OrganisationForm],
+  imports: [OrganisationTableComponent, OrganisationFiltersComponent, OrganisationFormComponent],
 
   templateUrl: './myorganisation-directory.html',
 
@@ -59,6 +60,10 @@ export class OrganisationDirectoryComponent implements OnInit {
   readonly nextOffset = signal(0);
 
   readonly loadingMore = signal(false);
+
+  readonly createSuccess = signal(false);
+
+readonly createError = signal(false);
 
   readonly allLoaded = computed(
     () => this.total() > 0 && this.organisations().length >= this.total(),
@@ -299,15 +304,72 @@ export class OrganisationDirectoryComponent implements OnInit {
     });
   }
 
-  openForm(): void {
-    this.showForm.set(true);
+openForm(): void {
+
+  if (
+    !this.allLoaded() ||
+    this.loading() ||
+    this.loadingMore()
+  ) {
+    return;
   }
+
+  this.createSuccess.set(false);
+
+  this.createError.set(false);
+
+  this.showForm.set(true);
+
+}
 
   closeForm(): void {
     this.showForm.set(false);
   }
 
-  handleCreateOrganisation(organisation: CreateOrganisationInput): void {
-    console.log('New organisation:', organisation);
+
+handleCreateOrganisation(
+  input: CreateOrganisationInput
+): void {
+
+  if (
+    !this.allLoaded() ||
+    this.loading() ||
+    this.loadingMore()
+  ) {
+    return;
   }
+
+  this.createError.set(false);
+
+  try {
+
+    const organisation =
+      this.organisationService.createOrganisation(
+        input,
+        this.organisations()
+      );
+
+
+    this.organisations.update(previous => [
+      ...previous,
+      organisation
+    ]);
+
+
+    this.total.update(total => total + 1);
+
+    this.nextOffset.update(offset => offset + 1);
+
+    this.createSuccess.set(true);
+
+    this.closeForm();
+
+  } catch {
+
+    this.createError.set(true);
+
+  }
+
+}
+
 }

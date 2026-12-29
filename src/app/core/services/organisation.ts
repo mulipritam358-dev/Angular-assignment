@@ -4,9 +4,14 @@ import { HttpClient } from '@angular/common/http';
 
 import { Observable, defer, of, map, switchMap, timer, throwError, tap } from 'rxjs';
 
-import { RawOrganisation, OrganisationListResponse } from '../models/organisation.model';
+import {
+  RawOrganisation,
+  Organisation,
+  CreateOrganisationInput,
+  OrganisationListResponse,
+} from '../models/organisation.model';
 
-import { normalizeOrganisations } from '../utils/organisation.mapper';
+import { normalizeOrganisation, normalizeOrganisations } from '../utils/organisation.mapper';
 
 import { RateLimiterService } from './rate-limiter';
 
@@ -16,6 +21,7 @@ import { RateLimiterService } from './rate-limiter';
 export class OrganisationService {
   private readonly http = inject(HttpClient);
 
+  private readonly createdOrganisations: RawOrganisation[] = [];
   private readonly rateLimiter = inject(RateLimiterService);
 
   private readonly apiUrl = 'data/organisations.json';
@@ -73,12 +79,14 @@ export class OrganisationService {
       }),
 
       map((records) => {
-        const batch = records.slice(offset, offset + limit);
+        const allRecords = [...records, ...this.createdOrganisations];
+
+        const batch = allRecords.slice(offset, offset + limit);
 
         return {
           data: normalizeOrganisations(batch, offset),
 
-          total: records.length,
+          total: allRecords.length,
 
           offset,
 
@@ -90,5 +98,44 @@ export class OrganisationService {
 
   clearCache(): void {
     this.cache.clear();
+  }
+
+  createOrganisation(
+    input: CreateOrganisationInput,
+    existingOrganisations: readonly Organisation[],
+  ): Organisation {
+    const duplicate = existingOrganisations.some(
+      (organisation) => organisation.name?.trim().toLowerCase() === input.name.trim().toLowerCase(),
+    );
+
+    if (duplicate) {
+      throw new Error('DUPLICATE_NAME');
+    }
+
+    const nextId = Math.max(0, ...existingOrganisations.map((org) => org.id)) + 1;
+
+    const rawOrganisation: RawOrganisation = {
+      id: nextId,
+
+      name: input.name.trim(),
+
+      status: input.status,
+
+      memberCount: input.memberCount,
+
+      owner: {
+        email: input.ownerEmail.trim(),
+      },
+
+      createdAt: new Date().toISOString(),
+    };
+
+    const organisation = normalizeOrganisation(rawOrganisation, existingOrganisations.length);
+
+    this.createdOrganisations.push(rawOrganisation);
+
+    this.clearCache();
+
+    return organisation;
   }
 }

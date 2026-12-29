@@ -24,3 +24,24 @@
   border: var(--border-width) solid var(--color-border);
   border-radius: var(--radius-md);
 }
+
+.field-error {
+  color: var(--color-error);
+  font-size: var(--font-size-sm);
+  margin: var(--space-1) 0 0;
+}
+
+.form-field input[aria-invalid="true"],
+.form-field select[aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.create-success {
+  color: var(--color-active);
+  padding: var(--space-3);
+}
+
+.create-error {
+  color: var(--color-error);
+  padding: var(--space-3);
+}
